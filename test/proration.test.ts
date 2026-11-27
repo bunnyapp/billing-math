@@ -190,6 +190,7 @@ describe('validation', () => {
   it('rejects impossible dates', () => {
     throwsCode(() => calculatePlanChange({ ...ok, changeDate: '2026-02-30' }), 'invalid_date');
     throwsCode(() => calculatePlanChange({ ...ok, changeDate: '02/01/2026' }), 'invalid_date');
+    throwsCode(() => calculatePlanChange({ ...ok, changeDate: '' }), 'missing_date');
   });
 
   it('rejects bad numbers, intervals, methods and ranges', () => {

@@ -26,6 +26,9 @@ export function parseDate(value: unknown, field = 'date'): YMD {
   if (typeof value !== 'string') {
     throw new BillingMathError('invalid_date', `${field} must be a date string in YYYY-MM-DD format.`, field);
   }
+  if (value.trim() === '') {
+    throw new BillingMathError('missing_date', `${field} is required, as a date in YYYY-MM-DD format.`, field);
+  }
   const match = DATE_RE.exec(value.trim());
   if (!match) {
     throw new BillingMathError('invalid_date', `${field} "${value}" must be in YYYY-MM-DD format.`, field);

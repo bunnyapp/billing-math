@@ -140,7 +140,8 @@ function prorationFraction(
   } else if (method === 'actual_365') {
     numerator = days * 12;
     denominator = 365 * intervalMonths;
-    label = intervalMonths === 12 ? `${days}/365 days` : `${days}/365 of a year × ${12 / intervalMonths}`;
+    const avg = (365 * intervalMonths) / 12;
+    label = `${days}/${Number.isInteger(avg) ? avg : avg.toFixed(2)} days (365-day year)`;
   } else {
     numerator = days360(start, addDays(end, 1));
     denominator = 30 * intervalMonths;
