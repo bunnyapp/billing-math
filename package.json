@@ -23,7 +23,7 @@
     }
   },
   "bin": {
-    "billing-math-mcp": "./dist/mcp/server.js"
+    "billing-math-mcp": "dist/mcp/server.js"
   },
   "files": [
     "dist",
@@ -48,5 +48,15 @@
     "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
     "typescript": "^5.9.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bunnyapp/billing-math.git"
+  },
+  "bugs": {
+    "url": "https://github.com/bunnyapp/billing-math/issues"
   }
 }
