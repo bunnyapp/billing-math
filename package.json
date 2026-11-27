@@ -1,0 +1,52 @@
+{
+  "name": "@bunnyapp/billing-math",
+  "version": "0.1.0",
+  "description": "Exact, explainable SaaS billing math: proration, mid-cycle plan changes, seat changes and co-terming. Zero-dependency core. Ships with an MCP server so AI agents stop guessing.",
+  "license": "MIT",
+  "type": "module",
+  "author": "Bunny, Inc. (https://bunny.com)",
+  "homepage": "https://bunny.com/tools/proration-calculator/",
+  "keywords": [
+    "proration",
+    "billing",
+    "subscriptions",
+    "saas",
+    "co-term",
+    "upgrade",
+    "mcp",
+    "revops"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
+  },
+  "bin": {
+    "billing-math-mcp": "./dist/mcp/server.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json && chmod +x dist/mcp/server.js",
+    "build:browser": "esbuild src/index.ts --bundle --format=esm --target=es2020 --outfile=dist/browser/billing-math.js",
+    "test": "node --test test/",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "mcp": "node mcp/server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.3"
+  }
+}
