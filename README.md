@@ -1,13 +1,13 @@
 # billing-math
 
-Exact, explainable subscription billing math for SaaS: **proration, mid-cycle upgrades and downgrades, seat changes and co-terming**.
+Exact, explainable subscription billing math for SaaS: **proration, mid-cycle upgrades and downgrades, seat changes, co-terming and ramped multi-year deals**.
 
 - **Correct where it is usually wrong.** Short months, leap years, billing days of 29–31, zero- and three-decimal currencies, sub-cent unit prices, and rounding per invoice line.
 - **Explainable.** Every result carries an `explanation` array of plain-English steps, so a person, a support ticket or an LLM can show its working.
 - **Agent-ready.** Ships with an MCP server, so Claude, ChatGPT, Cursor and your own agents call exact functions instead of guessing at date arithmetic.
 - **Zero-dependency core.** Plain TypeScript and BigInt rational arithmetic. Runs in Node, browsers and edge runtimes.
 
-Built by [Bunny Billing](https://bunny.com). It uses the same proration convention as the product: actual days in the billing period, with billing days clamped to the end of short months. Try it in the browser with the [proration calculator](https://bunny.com/tools/proration-calculator/).
+Built by [Bunny Billing](https://bunny.com). It uses the same proration convention as the product: actual days in the billing period, with billing days clamped to the end of short months. Try it in the browser with the [proration calculator](https://bunny.com/tools/proration-calculator/) and the [ramp deal calculator](https://bunny.com/tools/ramp-deal-calculator/).
 
 ## Install
 
@@ -61,6 +61,34 @@ calculateCoterm({
 // 'Analytics module co-terms over 1 billing period: $10,717.81 on May 10, 2026 (prorated), $10,717.81 in total through Mar 31, 2027.'
 ```
 
+## Ramp deals
+
+```ts
+import { modelRampDeal } from '@bunnyapp/billing-math';
+
+const deal = modelRampDeal({
+  startDate: '2026-01-15',
+  billing: 'annual',            // monthly | quarterly | semiannual | annual | upfront
+  listPrice: 1200,              // optional, per unit per year
+  phases: [
+    { months: 12, quantity: 50, price: 900 },
+    { months: 12, quantity: 80, price: 1000 },
+    { months: 12, quantity: 110, price: 1100 },
+  ],
+});
+
+deal.metrics;
+// { tcv: 246000, acv: 82000, firstYearValue: 45000, startingArr: 45000,
+//   exitArr: 121000, listValue: 288000, discountPercent: 14.58 }
+
+deal.contractYears.map((y) => [y.billed, y.recognized, y.balance, y.balanceType]);
+// [[45000, 82000, 37000, 'contract_asset'],
+//  [80000, 82000, 39000, 'contract_asset'],
+//  [121000, 82000, 0, 'none']]
+```
+
+ACV is TCV ÷ term in years. Revenue is recognized `straight_line` by default (the usual ASC 606 treatment when the same service is delivered throughout); pass `recognition: 'follows_ramp'` when each step adds seats or scope. Free months are a phase with `price: 0`. Phases, invoices and contract years are rounded on running totals, so each adds up to the TCV to the cent.
+
 ## Prorating any date range
 
 ```ts
@@ -102,7 +130,7 @@ A partial period never costs more than the full one, whatever the method.
 
 ## MCP server
 
-The package includes a stdio MCP server with four read-only tools: `calculate_plan_change`, `calculate_coterm`, `prorate_charge` and `get_billing_period`.
+The package includes a stdio MCP server with five read-only tools: `calculate_plan_change`, `calculate_coterm`, `prorate_charge`, `get_billing_period` and `model_ramp_deal`.
 
 ```json
 {

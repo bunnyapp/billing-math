@@ -64,6 +64,22 @@ export function rational(n: bigint | number, d: bigint | number = 1n): Rational 
   return { n: BigInt(n), d: BigInt(d) };
 }
 
+function gcd(a: bigint, b: bigint): bigint {
+  a = a < 0n ? -a : a;
+  while (b) [a, b] = [b, a % b];
+  return a || 1n;
+}
+
+/** Reduce to lowest terms so long sums don't grow huge denominators. */
+export function reduce(r: Rational): Rational {
+  const g = gcd(r.n, r.d);
+  return { n: r.n / g, d: r.d / g };
+}
+
+export function add(a: Rational, b: Rational): Rational {
+  return reduce({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
+}
+
 export function mul(a: Rational, b: Rational): Rational {
   return { n: a.n * b.n, d: a.d * b.d };
 }

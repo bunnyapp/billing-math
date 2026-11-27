@@ -86,14 +86,15 @@ export interface ScheduleOptions {
   billingDay?: number;
 }
 
-interface Settings {
+export interface Settings {
   currency: string;
   decimals: number;
   method: ProrationMethod;
   rounding: RoundingMode;
 }
 
-function settings(options: CommonOptions): Settings {
+/** @internal Shared by the other calculators; not part of the public API. */
+export function settings(options: CommonOptions): Settings {
   const currency = normalizeCurrency(options.currency);
   const method = options.method ?? 'actual_days';
   if (!PRORATION_METHODS.includes(method)) {

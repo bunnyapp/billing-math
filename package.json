@@ -1,7 +1,7 @@
 {
   "name": "@bunnyapp/billing-math",
-  "version": "0.1.0",
-  "description": "Exact, explainable SaaS billing math: proration, mid-cycle plan changes, seat changes and co-terming. Zero-dependency core. Ships with an MCP server so AI agents stop guessing.",
+  "version": "0.2.0",
+  "description": "Exact, explainable SaaS billing math: proration, mid-cycle plan changes, seat changes, co-terming and ramped multi-year deals. Zero-dependency core. Ships with an MCP server so AI agents stop guessing.",
   "license": "MIT",
   "type": "module",
   "author": "Bunny, Inc. (https://bunny.com)",

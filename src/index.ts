@@ -23,5 +23,7 @@ export type {
   ProrationResult,
   ScheduleOptions,
 } from './proration.ts';
+export { RAMP_BILLING, modelRampDeal } from './ramp.ts';
+export type { ContractYear, RampBilling, RampDealInput, RampDealResult, RampInvoice, RampPhase, RampPhaseResult, RecognitionPattern } from './ramp.ts';
 export { ROUNDING_MODES } from './money.ts';
 export type { RoundingMode } from './money.ts';

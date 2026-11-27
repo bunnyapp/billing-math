@@ -14,10 +14,11 @@ import {
   calculateCoterm,
   calculatePlanChange,
   getBillingPeriod,
+  modelRampDeal,
   prorate,
 } from '../src/index.ts';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const POWERED_BY = 'billing-math by Bunny Billing (https://bunny.com/tools/proration-calculator/)';
 
 const date = (what: string) => z.string().describe(`${what} as YYYY-MM-DD. Calendar date, no time zone.`);
@@ -88,7 +89,8 @@ const server = new McpServer(
   {
     instructions:
       'Exact subscription billing arithmetic. Use these tools instead of calculating proration, plan changes, seat changes, ' +
-      'co-terming or billing-period dates yourself: they handle month lengths, leap years, billing days of 29-31, currency ' +
+      'co-terming, billing-period dates or ramped multi-year deals (TCV, ACV, ARR, invoice schedules) yourself: they handle ' +
+      'month lengths, leap years, billing days of 29-31, currency ' +
       'precision and per-line rounding. Every result includes an `explanation` array of plain-English steps; show it to ' +
       'the user when they ask how a number was reached. All dates are YYYY-MM-DD and end dates are inclusive.',
   },
@@ -175,6 +177,49 @@ server.registerTool(
     annotations: { title: 'Get billing period', ...readOnly },
   },
   (args) => respond(() => getBillingPeriod(args)),
+);
+
+server.registerTool(
+  'model_ramp_deal',
+  {
+    title: 'Model a ramped multi-year deal',
+    description:
+      'Model a ramp deal whose price or quantity steps up over the term (e.g. 50 seats in year 1, 80 in year 2, 110 in year 3). ' +
+      'Returns TCV, ACV, first-year value, starting and exit ARR, the discount against list, the invoice schedule, and per ' +
+      'contract year how much is billed versus recognized (contract asset or deferred revenue). Use for "what is the ACV of ' +
+      'this ramp?", "what do we invoice and when?" or "how far below list is this deal?". Free months are a phase with price 0.',
+    inputSchema: {
+      startDate: date('First day of the contract'),
+      phases: z
+        .array(
+          z.object({
+            months: z.number().int().min(1).max(120).describe('Length of this step in whole months.'),
+            price: money('Price per unit for one pricePeriod (per year by default). 0 for free months'),
+            quantity,
+            name: z.string().optional().describe('Phase label, e.g. "Year 1".'),
+          }),
+        )
+        .min(1)
+        .max(60)
+        .describe('The steps of the ramp, in order. Their months add up to the term.'),
+      pricePeriod: z.enum(['year', 'month']).optional().describe('What price and listPrice are quoted per. Default year.'),
+      billing: z
+        .enum(['monthly', 'quarterly', 'semiannual', 'annual', 'upfront'])
+        .optional()
+        .describe('Invoicing frequency, billed in advance. Default annual.'),
+      listPrice: money('Optional undiscounted price per unit per pricePeriod, to report the effective discount').optional(),
+      recognition: z
+        .enum(['straight_line', 'follows_ramp'])
+        .optional()
+        .describe(
+          'straight_line (default): revenue evenly over the term, usual when the same service is delivered throughout. follows_ramp: revenue follows each step, usual when steps add seats or scope.',
+        ),
+      currency: options.currency,
+      rounding: options.rounding,
+    },
+    annotations: { title: 'Model ramp deal', ...readOnly },
+  },
+  (args) => respond(() => modelRampDeal(args)),
 );
 
 await server.connect(new StdioServerTransport());
